@@ -14,7 +14,190 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      game_vouchers: {
+        Row: {
+          created_at: string
+          id: string
+          is_redeemed: boolean
+          order_id: string | null
+          reward_type: string
+          table_number: number
+          voucher_code: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_redeemed?: boolean
+          order_id?: string | null
+          reward_type: string
+          table_number: number
+          voucher_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_redeemed?: boolean
+          order_id?: string | null
+          reward_type?: string
+          table_number?: number
+          voucher_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_vouchers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_items: {
+        Row: {
+          category_id: string | null
+          description: string
+          id: string
+          image_url: string | null
+          is_available: boolean
+          is_secret_menu: boolean
+          is_veg: boolean
+          name: string
+          price: number
+        }
+        Insert: {
+          category_id?: string | null
+          description?: string
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_secret_menu?: boolean
+          is_veg?: boolean
+          name: string
+          price?: number
+        }
+        Update: {
+          category_id?: string | null
+          description?: string
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_secret_menu?: boolean
+          is_veg?: boolean
+          name?: string
+          price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          customization_note: string | null
+          id: string
+          is_done: boolean
+          is_reward_item: boolean
+          item_name: string
+          menu_item_id: string | null
+          order_id: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          customization_note?: string | null
+          id?: string
+          is_done?: boolean
+          is_reward_item?: boolean
+          item_name: string
+          menu_item_id?: string | null
+          order_id: string
+          quantity?: number
+          unit_price?: number
+        }
+        Update: {
+          created_at?: string
+          customization_note?: string | null
+          id?: string
+          is_done?: boolean
+          is_reward_item?: boolean
+          item_name?: string
+          menu_item_id?: string | null
+          order_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          game_played: boolean
+          id: string
+          short_id: string
+          status: string
+          table_number: number
+          total_amount: number
+        }
+        Insert: {
+          created_at?: string
+          game_played?: boolean
+          id?: string
+          short_id?: string
+          status?: string
+          table_number: number
+          total_amount?: number
+        }
+        Update: {
+          created_at?: string
+          game_played?: boolean
+          id?: string
+          short_id?: string
+          status?: string
+          table_number?: number
+          total_amount?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
