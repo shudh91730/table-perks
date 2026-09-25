@@ -87,7 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCartOpen,
       activeOrderId,
       setActiveOrderId,
-      vipUnlocked: !!activeOrderId && vipOrder === activeOrderId,
+      vipUnlocked: !!vipOrder,
       unlockVip,
     }),
     [table, setTable, cart, addLine, updateQty, cartOpen, activeOrderId, setActiveOrderId, vipOrder, unlockVip],
