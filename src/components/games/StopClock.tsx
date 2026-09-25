@@ -110,9 +110,8 @@ export function StopClock({ order }: { order: Order }) {
       <motion.div animate={running ? { boxShadow: ["var(--glow-primary)", "0 0 0 0 transparent", "var(--glow-primary)"] } : {}} transition={{ duration: 1, repeat: Infinity }}
         className="w-full rounded-3xl border border-border bg-background px-4 py-8 text-center">
         <span className={`font-mono text-6xl font-bold tabular-nums tracking-tight sm:text-7xl ${result?.outcome === "grand" ? "text-primary" : result?.outcome === "near" ? "text-accent" : ""}`}>
-          {running ? fmt(elapsed).slice(0, 3) + "??:??" : fmt(elapsed)}
+          {fmt(elapsed)}
         </span>
-        {running && <p className="mt-2 text-xs text-muted-foreground">Timer hidden after 3s? No — trust your gut. Counting…</p>}
         {done && <p className="mt-2 font-mono text-sm text-muted-foreground">{diff >= 0 ? "+" : ""}{diff.toFixed(3)}s off</p>}
       </motion.div>
 
