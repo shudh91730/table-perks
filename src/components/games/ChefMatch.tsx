@@ -13,7 +13,7 @@ const LIMIT = 25;
 interface Card { id: number; icon: number; free?: boolean }
 
 function deck(): Card[] {
-  const pairs = [...ICONS.keys(), ...ICONS.keys()].sort(() => Math.random() - 0.5).map((icon, i) => ({ id: i, icon }));
+  const pairs: Card[] = [...ICONS.keys(), ...ICONS.keys()].sort(() => Math.random() - 0.5).map((icon, i) => ({ id: i, icon }));
   pairs.splice(4, 0, { id: 99, icon: -1, free: true });
   return pairs;
 }
@@ -66,7 +66,9 @@ export function ChefMatch({ order }: { order: Order }) {
     const next = [...open, c.id];
     setOpen(next);
     if (next.length === 2) {
-      const [a, b] = next.map((id) => cards.find((x) => x.id === id)!);
+      const a = cards.find((x) => x.id === next[0]);
+      const b = cards.find((x) => x.id === next[1]);
+      if (!a || !b) return;
       if (a.icon === b.icon) {
         const m = [...matched, a.id, b.id];
         setTimeout(() => {
@@ -99,7 +101,7 @@ export function ChefMatch({ order }: { order: Order }) {
       <div className="grid w-full max-w-sm grid-cols-3 gap-3">
         {cards.map((c) => {
           const up = c.free || open.includes(c.id) || matched.includes(c.id) || status === "won";
-          const Icon = c.free ? ChefHat : ICONS[c.icon];
+          const Icon = c.free ? ChefHat : (ICONS[c.icon] ?? ChefHat);
           return (
             <motion.button key={c.id} onClick={() => flip(c)} whileTap={{ scale: 0.93 }} disabled={status !== "playing"}
               className="relative aspect-square [perspective:600px]" aria-label="Card">

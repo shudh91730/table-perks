@@ -23,7 +23,7 @@ export function DishCard({ item, onAdd, vip }: { item: MenuItem; onAdd: (i: Menu
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      whileHover={soldOut ? undefined : { scale: 0.98 }}
+      whileHover={soldOut ? {} : { scale: 0.98 }}
       className={`group relative flex flex-col overflow-hidden rounded-3xl glass-card transition-shadow duration-300 ${
         soldOut ? "opacity-50" : vip ? "hover:glow-accent" : "hover:glow-primary"
       }`}

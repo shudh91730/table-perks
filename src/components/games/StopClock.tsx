@@ -91,7 +91,10 @@ export function StopClock({ order }: { order: Order }) {
       await supabase.from("game_vouchers").insert({ table_number: order.table_number, order_id: order.id, reward_type: "Free Chilled Beverage", voucher_code: code("SODA"), is_redeemed: false });
     }
     setClaiming(false);
-    if (error) return toast.error("Couldn't add the drink. Please ask your server.");
+    if (error) {
+      toast.error("Couldn't add the drink. Please ask your server.");
+      return;
+    }
     save({ ...result, claimed: true });
     toast.success("Your free soda is on the kitchen ticket!");
   }
