@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Flame, Gamepad2, ShoppingBag, UtensilsCrossed, Receipt } from "lucide-react";
+import { Flame, Gamepad2, ShoppingBag, UtensilsCrossed, Receipt, LogIn, LogOut } from "lucide-react";
+import { toast } from "sonner";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 
 export function Navbar() {
   const { table, cart, setCartOpen, activeOrderId } = useStore();
+  const { user, signOut } = useAuth();
   const count = cart.reduce((s, l) => s + l.quantity, 0);
   const linkCls =
     "relative flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground";
@@ -81,6 +84,17 @@ export function Navbar() {
               </motion.span>
             )}
           </motion.button>
+          {user ? (
+            <button onClick={() => signOut().then(() => toast.success("Signed out"))} className={linkCls} title={user.email ?? ""}>
+              <LogOut className="h-4 w-4" />
+              <span className="hidden md:inline">Sign out</span>
+            </button>
+          ) : (
+            <Link to="/auth" className={linkCls}>
+              <LogIn className="h-4 w-4" />
+              <span className="hidden md:inline">Sign in</span>
+            </Link>
+          )}
         </nav>
       </div>
     </header>
