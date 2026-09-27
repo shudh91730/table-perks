@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChefHat, Crown, Sparkles } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChefHat, Crown, Leaf, Sparkles, Star } from "lucide-react";
 import { z } from "zod";
 import { CustomerShell } from "@/components/customer/CustomerShell";
 import { DishCard } from "@/components/customer/DishCard";
@@ -34,6 +34,8 @@ function MenuPage() {
   const { data, isLoading, error } = useQuery(menuQuery);
   const [selected, setSelected] = useState<MenuItem | null>(null);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [vegOnly, setVegOnly] = useState(false);
+  const [sort, setSort] = useState<"popular" | "priceAsc" | "priceDesc" | "rating">("popular");
 
   useEffect(() => {
     if (tableParam) setTable(tableParam);
@@ -43,16 +45,23 @@ function MenuPage() {
 
   const sections = useMemo(() => {
     if (!data) return [];
+    const applyFilters = (list: MenuItem[]) => {
+      let out = vegOnly ? list.filter((i) => i.is_veg) : list;
+      if (sort === "priceAsc") out = [...out].sort((a, b) => Number(a.price) - Number(b.price));
+      else if (sort === "priceDesc") out = [...out].sort((a, b) => Number(b.price) - Number(a.price));
+      else if (sort === "rating") out = [...out].sort((a, b) => Number(b.rating) - Number(a.rating));
+      return out;
+    };
     const regular = data.items.filter((i) => !i.is_secret_menu);
     const out = data.categories
-      .map((c) => ({ id: c.id, name: c.name, items: regular.filter((i) => i.category_id === c.id), vip: false }))
+      .map((c) => ({ id: c.id, name: c.name, items: applyFilters(regular.filter((i) => i.category_id === c.id)), vip: false }))
       .filter((s) => s.items.length > 0);
     if (vipUnlocked) {
       const secret = data.items.filter((i) => i.is_secret_menu);
-      if (secret.length) out.unshift({ id: "vip", name: "Chef's Secret", items: secret, vip: true });
+      if (secret.length) out.unshift({ id: "vip", name: "Chef's Secret", items: applyFilters(secret), vip: true });
     }
     return out;
-  }, [data, vipUnlocked]);
+  }, [data, vipUnlocked, vegOnly, sort]);
 
   useEffect(() => {
     if (vip && vipUnlocked) setTimeout(() => document.getElementById("sec-vip")?.scrollIntoView({ behavior: "smooth" }), 300);
