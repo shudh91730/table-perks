@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus, Star } from "lucide-react";
 import type { MenuItem } from "@/lib/types";
 import { money } from "@/lib/types";
 
@@ -44,6 +44,9 @@ export function DishCard({ item, onAdd, vip }: { item: MenuItem; onAdd: (i: Menu
         <div className="flex items-start gap-2">
           <span className="mt-1.5"><DietTag veg={item.is_veg} /></span>
           <h3 className="flex-1 text-lg font-bold leading-snug">{item.name}</h3>
+          <span className="mt-1 flex items-center gap-1 text-sm font-bold text-accent">
+            <Star className="h-3.5 w-3.5 fill-accent" /> {Number(item.rating).toFixed(1)}
+          </span>
         </div>
         <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
         <div className="mt-auto flex items-center justify-between pt-2">

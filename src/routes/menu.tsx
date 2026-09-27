@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChefHat, Crown, Sparkles } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChefHat, Crown, Leaf, Sparkles, Star } from "lucide-react";
 import { z } from "zod";
 import { CustomerShell } from "@/components/customer/CustomerShell";
 import { DishCard } from "@/components/customer/DishCard";
@@ -34,6 +34,8 @@ function MenuPage() {
   const { data, isLoading, error } = useQuery(menuQuery);
   const [selected, setSelected] = useState<MenuItem | null>(null);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [vegOnly, setVegOnly] = useState(false);
+  const [sort, setSort] = useState<"popular" | "priceAsc" | "priceDesc" | "rating">("popular");
 
   useEffect(() => {
     if (tableParam) setTable(tableParam);
@@ -43,16 +45,23 @@ function MenuPage() {
 
   const sections = useMemo(() => {
     if (!data) return [];
+    const applyFilters = (list: MenuItem[]) => {
+      let out = vegOnly ? list.filter((i) => i.is_veg) : list;
+      if (sort === "priceAsc") out = [...out].sort((a, b) => Number(a.price) - Number(b.price));
+      else if (sort === "priceDesc") out = [...out].sort((a, b) => Number(b.price) - Number(a.price));
+      else if (sort === "rating") out = [...out].sort((a, b) => Number(b.rating) - Number(a.rating));
+      return out;
+    };
     const regular = data.items.filter((i) => !i.is_secret_menu);
     const out = data.categories
-      .map((c) => ({ id: c.id, name: c.name, items: regular.filter((i) => i.category_id === c.id), vip: false }))
+      .map((c) => ({ id: c.id, name: c.name, items: applyFilters(regular.filter((i) => i.category_id === c.id)), vip: false }))
       .filter((s) => s.items.length > 0);
     if (vipUnlocked) {
       const secret = data.items.filter((i) => i.is_secret_menu);
-      if (secret.length) out.unshift({ id: "vip", name: "Chef's Secret", items: secret, vip: true });
+      if (secret.length) out.unshift({ id: "vip", name: "Chef's Secret", items: applyFilters(secret), vip: true });
     }
     return out;
-  }, [data, vipUnlocked]);
+  }, [data, vipUnlocked, vegOnly, sort]);
 
   useEffect(() => {
     if (vip && vipUnlocked) setTimeout(() => document.getElementById("sec-vip")?.scrollIntoView({ behavior: "smooth" }), 300);
@@ -81,6 +90,28 @@ function MenuPage() {
             </motion.button>
           ))}
         </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <motion.button whileTap={{ scale: 0.95 }} onClick={() => setVegOnly((v) => !v)}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+            vegOnly ? "bg-veg text-background" : "bg-secondary text-muted-foreground hover:text-foreground"
+          }`}>
+          <Leaf className="h-4 w-4" /> Veg only
+        </motion.button>
+        {([
+          { id: "popular", label: "Popular", icon: Sparkles },
+          { id: "rating", label: "Top rated", icon: Star },
+          { id: "priceAsc", label: "Price: low to high", icon: ArrowUpNarrowWide },
+          { id: "priceDesc", label: "Price: high to low", icon: ArrowDownWideNarrow },
+        ] as const).map((o) => (
+          <motion.button whileTap={{ scale: 0.95 }} key={o.id} onClick={() => setSort(o.id)}
+            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+              sort === o.id ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
+            }`}>
+            <o.icon className="h-4 w-4" /> {o.label}
+          </motion.button>
+        ))}
       </div>
 
       {isLoading && <div className="grid gap-5 pt-8 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-3xl bg-secondary" />)}</div>}
