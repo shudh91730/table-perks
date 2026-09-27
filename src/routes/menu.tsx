@@ -92,6 +92,28 @@ function MenuPage() {
         </div>
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <motion.button whileTap={{ scale: 0.95 }} onClick={() => setVegOnly((v) => !v)}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+            vegOnly ? "bg-veg text-background" : "bg-secondary text-muted-foreground hover:text-foreground"
+          }`}>
+          <Leaf className="h-4 w-4" /> Veg only
+        </motion.button>
+        {([
+          { id: "popular", label: "Popular", icon: Sparkles },
+          { id: "rating", label: "Top rated", icon: Star },
+          { id: "priceAsc", label: "Price: low to high", icon: ArrowUpNarrowWide },
+          { id: "priceDesc", label: "Price: high to low", icon: ArrowDownWideNarrow },
+        ] as const).map((o) => (
+          <motion.button whileTap={{ scale: 0.95 }} key={o.id} onClick={() => setSort(o.id)}
+            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+              sort === o.id ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
+            }`}>
+            <o.icon className="h-4 w-4" /> {o.label}
+          </motion.button>
+        ))}
+      </div>
+
       {isLoading && <div className="grid gap-5 pt-8 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-3xl bg-secondary" />)}</div>}
       {error && <p className="pt-10 text-center text-destructive">We couldn't load the menu. Please refresh.</p>}
 
