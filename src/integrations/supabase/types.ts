@@ -81,6 +81,7 @@ export type Database = {
           is_veg: boolean
           name: string
           price: number
+          rating: number
         }
         Insert: {
           category_id?: string | null
@@ -92,6 +93,7 @@ export type Database = {
           is_veg?: boolean
           name: string
           price?: number
+          rating?: number
         }
         Update: {
           category_id?: string | null
@@ -103,6 +105,7 @@ export type Database = {
           is_veg?: boolean
           name?: string
           price?: number
+          rating?: number
         }
         Relationships: [
           {
