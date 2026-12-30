@@ -20,6 +20,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -42,6 +43,7 @@ export type Database = {
           table_number: number
           voucher_code: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -83,6 +85,7 @@ export type Database = {
           price: number
           rating: number
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           description?: string
@@ -130,6 +133,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customization_note?: string | null
@@ -181,6 +185,7 @@ export type Database = {
           table_number: number
           total_amount: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_played?: boolean
@@ -209,6 +214,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -231,6 +237,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
