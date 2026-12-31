@@ -4,13 +4,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
 import QRCode from "qrcode";
-import { Crown, Download, KeyRound, Loader2, LogOut, Printer, QrCode, Receipt, Gift, DollarSign, ChefHat } from "lucide-react";
+import { Crown, Download, KeyRound, Loader2, LogOut, Printer, QrCode, Receipt, Gift, DollarSign, ChefHat, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { menuQuery } from "@/lib/queries";
 import { useRealtime } from "@/lib/realtime";
 import { updateMenuItem, verifyPin } from "@/lib/admin.functions";
+import { getWhatsAppCampaignSettings, updateWhatsAppCampaignSettings } from "@/lib/whatsapp-campaigns.functions";
 import { money, type MenuItem } from "@/lib/types";
 
 export const Route = createFileRoute("/admin")({
@@ -75,9 +76,122 @@ function Dashboard({ pin, onLogout }: { pin: string; onLogout: () => void }) {
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
         <div className="no-print"><Revenue /></div>
         <div className="no-print"><StockSwitcher pin={pin} /></div>
+        <div className="no-print"><WhatsAppCampaigns pin={pin} /></div>
         <QrStudio />
       </main>
     </div>
+  );
+}
+
+function WhatsAppCampaigns({ pin }: { pin: string }) {
+  const qc = useQueryClient();
+  const getSettings = useServerFn(getWhatsAppCampaignSettings);
+  const updateSettings = useServerFn(updateWhatsAppCampaignSettings);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["whatsapp-campaign-settings"],
+    queryFn: () => getSettings({ data: { pin } }),
+  });
+  const [birthdayEnabled, setBirthdayEnabled] = useState(false);
+  const [birthdayOffer, setBirthdayOffer] = useState("10% off a dish");
+  const [winbackEnabled, setWinbackEnabled] = useState(false);
+  const [winbackDays, setWinbackDays] = useState(30);
+  const [winbackOffer, setWinbackOffer] = useState("10% off a dish");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!data?.settings) return;
+    setBirthdayEnabled(data.settings.birthday_enabled);
+    setBirthdayOffer(data.settings.birthday_offer);
+    setWinbackEnabled(data.settings.winback_enabled);
+    setWinbackDays(data.settings.winback_after_days);
+    setWinbackOffer(data.settings.winback_offer);
+  }, [data?.settings]);
+
+  async function save() {
+    setSaving(true);
+    try {
+      await updateSettings({
+        data: {
+          pin,
+          birthday_enabled: birthdayEnabled,
+          birthday_offer: birthdayOffer,
+          winback_enabled: winbackEnabled,
+          winback_after_days: winbackDays,
+          winback_offer: winbackOffer,
+        },
+      });
+      await qc.invalidateQueries({ queryKey: ["whatsapp-campaign-settings"] });
+      toast.success("WhatsApp campaign settings saved.");
+    } catch {
+      toast.error("Campaign settings couldn't be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="rounded-3xl glass-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-500">
+          <MessageCircle className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-bold">WhatsApp offers</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Choose which optional customer campaigns are enabled and what they offer.</p>
+        </div>
+        <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+          {isLoading ? "Loading…" : `${data?.subscriberCount ?? 0} opted-in customers`}
+        </span>
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm">
+        <p className="font-semibold">Automated delivery is not active yet.</p>
+        <p className="mt-1 text-muted-foreground">
+          {data?.whatsappConnected ? "WhatsApp Business is connected, but the campaign sender and approved offer templates still need setup." : "Connect WhatsApp Business and set up approved offer templates before messages can be sent."}
+          {" "}These switches save your preferences; they do not send messages by themselves.
+        </p>
+      </div>
+
+      {error && <p className="mt-4 text-sm text-destructive">Campaign settings couldn't be loaded. Please unlock the manager screen again.</p>}
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div className="space-y-4 rounded-2xl border border-border p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold">Birthday offer</h3>
+              <p className="text-xs text-muted-foreground">For opted-in customers who shared a birthday.</p>
+            </div>
+            <Switch checked={birthdayEnabled} onCheckedChange={setBirthdayEnabled} aria-label="Enable birthday offers" />
+          </div>
+          <label className="block text-sm">
+            <span className="mb-1 block text-muted-foreground">Offer details</span>
+            <input value={birthdayOffer} onChange={(event) => setBirthdayOffer(event.target.value)} maxLength={160} className="w-full rounded-xl border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary" />
+          </label>
+        </div>
+        <div className="space-y-4 rounded-2xl border border-border p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold">Welcome-back offer</h3>
+              <p className="text-xs text-muted-foreground">For opted-in customers after a quiet spell.</p>
+            </div>
+            <Switch checked={winbackEnabled} onCheckedChange={setWinbackEnabled} aria-label="Enable welcome-back offers" />
+          </div>
+          <label className="block text-sm">
+            <span className="mb-1 block text-muted-foreground">Days since last visit</span>
+            <input type="number" min={1} max={365} value={winbackDays} onChange={(event) => setWinbackDays(Math.min(365, Math.max(1, Number(event.target.value) || 1)))} className="w-full rounded-xl border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary" />
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block text-muted-foreground">Offer details</span>
+            <input value={winbackOffer} onChange={(event) => setWinbackOffer(event.target.value)} maxLength={160} className="w-full rounded-xl border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary" />
+          </label>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">Both campaigns start off. Customer consent is required before either can message them.</p>
+        <motion.button whileTap={{ scale: 0.96 }} onClick={save} disabled={saving || isLoading || Boolean(error)} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-bold text-primary-foreground disabled:opacity-50">
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />}{saving ? "Saving…" : "Save campaign settings"}
+        </motion.button>
+      </div>
+    </section>
   );
 }
 

@@ -1,21 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, Send, X, ShoppingBag, Loader2 } from "lucide-react";
+import { Minus, Plus, Send, X, ShoppingBag, Loader2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/lib/store";
 import { money } from "@/lib/types";
+import { useServerFn } from "@tanstack/react-start";
+import { saveWhatsAppPreference } from "@/lib/whatsapp-campaigns.functions";
 
 export function CartDrawer() {
   const { cart, cartOpen, setCartOpen, updateQty, clearCart, table, setActiveOrderId } = useStore();
   const [sending, setSending] = useState(false);
+  const [whatsappPhone, setWhatsappPhone] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
   const navigate = useNavigate();
+  const savePreference = useServerFn(saveWhatsAppPreference);
   const subtotal = cart.reduce((s, l) => s + l.price * l.quantity, 0);
 
   async function send() {
     if (!table) {
       toast.error("Scan your table's QR code first so we know where to bring your food.");
+      return;
+    }
+    if (whatsappConsent && !whatsappPhone.trim()) {
+      toast.error("Enter your WhatsApp number to receive offers.");
       return;
     }
     setSending(true);
@@ -43,6 +53,16 @@ export function CartDrawer() {
     if (itemErr) {
       toast.error("Order created but items failed. Please call your server.");
       return;
+    }
+    if (whatsappPhone.trim()) {
+      try {
+        const preference = await savePreference({
+          data: { phone: whatsappPhone, birthday: whatsappConsent && birthday ? birthday : null, consent: whatsappConsent },
+        });
+        if (preference.action === "opted-out") toast.success("WhatsApp offers stopped for this number.");
+      } catch {
+        toast.error("Your order was sent, but we couldn't save the WhatsApp preference.");
+      }
     }
     clearCart();
     setCartOpen(false);
@@ -104,6 +124,49 @@ export function CartDrawer() {
               ))}
             </div>
             <div className="space-y-4 border-t border-border p-5">
+              <div className="space-y-3 rounded-2xl border border-border bg-secondary/40 p-4">
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">WhatsApp offers <span className="text-xs font-normal text-muted-foreground">optional</span></p>
+                    <p className="mt-1 text-xs text-muted-foreground">Birthday treats and occasional invitations to visit again.</p>
+                  </div>
+                </div>
+                <label className="block text-sm">
+                  <span className="mb-1 block text-muted-foreground">WhatsApp number, including country code</span>
+                  <input
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    value={whatsappPhone}
+                    onChange={(event) => setWhatsappPhone(event.target.value)}
+                    placeholder="+ country code and number"
+                    className="w-full rounded-xl border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary"
+                  />
+                </label>
+                {whatsappConsent && (
+                  <label className="block text-sm">
+                    <span className="mb-1 block text-muted-foreground">Birthday (optional)</span>
+                    <input
+                      type="date"
+                      value={birthday}
+                      max={new Date().toISOString().slice(0, 10)}
+                      onChange={(event) => setBirthday(event.target.value)}
+                      className="w-full rounded-xl border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary"
+                    />
+                  </label>
+                )}
+                <label className="flex cursor-pointer items-start gap-2 text-sm leading-snug">
+                  <input
+                    type="checkbox"
+                    checked={whatsappConsent}
+                    onChange={(event) => setWhatsappConsent(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-primary"
+                  />
+                  <span>I agree to receive birthday and occasional return-visit offers on WhatsApp. Leave unchecked to stop offers for this number.</span>
+                </label>
+                <p className="text-xs text-muted-foreground">Your number is only saved when you enter it here. No offers are sent unless the restaurant activates the campaigns.</p>
+              </div>
               <div className="flex items-baseline justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-mono text-2xl font-bold">{money(subtotal)}</span>

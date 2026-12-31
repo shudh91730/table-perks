@@ -250,6 +250,77 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_campaign_settings: {
+        Row: {
+          birthday_enabled: boolean
+          birthday_offer: string
+          id: number
+          updated_at: string
+          winback_after_days: number
+          winback_enabled: boolean
+          winback_offer: string
+        }
+        ComputedFields: never
+        Insert: {
+          birthday_enabled?: boolean
+          birthday_offer?: string
+          id?: number
+          updated_at?: string
+          winback_after_days?: number
+          winback_enabled?: boolean
+          winback_offer?: string
+        }
+        Update: {
+          birthday_enabled?: boolean
+          birthday_offer?: string
+          id?: number
+          updated_at?: string
+          winback_after_days?: number
+          winback_enabled?: boolean
+          winback_offer?: string
+        }
+        Relationships: []
+      }
+      whatsapp_subscribers: {
+        Row: {
+          birthday: string | null
+          consent_updated_at: string | null
+          created_at: string
+          id: string
+          last_visit_at: string
+          opted_in: boolean
+          opted_in_at: string | null
+          opted_out_at: string | null
+          phone_e164: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          birthday?: string | null
+          consent_updated_at?: string | null
+          created_at?: string
+          id?: string
+          last_visit_at?: string
+          opted_in?: boolean
+          opted_in_at?: string | null
+          opted_out_at?: string | null
+          phone_e164: string
+          updated_at?: string
+        }
+        Update: {
+          birthday?: string | null
+          consent_updated_at?: string | null
+          created_at?: string
+          id?: string
+          last_visit_at?: string
+          opted_in?: boolean
+          opted_in_at?: string | null
+          opted_out_at?: string | null
+          phone_e164?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
