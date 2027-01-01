@@ -163,9 +163,9 @@ export function CartDrawer() {
                     onChange={(event) => setWhatsappConsent(event.target.checked)}
                     className="mt-0.5 h-4 w-4 accent-primary"
                   />
-                  <span>I agree to receive birthday and occasional return-visit offers on WhatsApp. Leave unchecked to stop offers for this number.</span>
+                  <span>I agree to receive birthday and occasional return-visit offers on WhatsApp.</span>
                 </label>
-                <p className="text-xs text-muted-foreground">Your number is only saved when you enter it here. No offers are sent unless the restaurant activates the campaigns.</p>
+                <p className="text-xs text-muted-foreground">Entering a number without checking the box will not subscribe it. To stop offers, enter the same number and leave the box unchecked. Messages remain off until the restaurant activates a campaign.</p>
               </div>
               <div className="flex items-baseline justify-between">
                 <span className="text-muted-foreground">Subtotal</span>

@@ -1,33 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  campaignSettingsSchema,
+  normalizeWhatsAppPhone,
+  whatsappPreferenceInputSchema,
+} from "./whatsapp-campaigns.validation";
 
 const isValidPin = (pin: string) => pin === (process.env["ADMIN_PIN"] || "1234");
 
-const campaignSettingsSchema = z.object({
-  birthday_enabled: z.boolean(),
-  birthday_offer: z.string().trim().min(1).max(160),
-  winback_enabled: z.boolean(),
-  winback_after_days: z.number().int().min(1).max(365),
-  winback_offer: z.string().trim().min(1).max(160),
-});
-
 export const saveWhatsAppPreference = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
-    z
-      .object({
-        phone: z.string().max(40),
-        birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-        consent: z.boolean(),
-      })
-      .parse(data),
-  )
+  .inputValidator((data) => whatsappPreferenceInputSchema.parse(data))
   .handler(async ({ data }) => {
-    const phone = data.phone.trim().replace(/[\s().-]/g, "");
+    const phone = normalizeWhatsAppPhone(data.phone);
     if (!phone) {
-      if (data.consent) throw new Error("Enter a WhatsApp number to opt in.");
       return { ok: true, action: "skipped" };
     }
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("Enter the number with its country code.");
 
     let birthday: string | null = data.birthday;
     if (birthday) {
@@ -41,19 +28,17 @@ export const saveWhatsAppPreference = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
     if (data.consent) {
-      const { error } = await supabaseAdmin.from("whatsapp_subscribers").upsert(
-        {
-          phone_e164: phone,
-          birthday,
-          opted_in: true,
-          opted_in_at: now,
-          opted_out_at: null,
-          consent_updated_at: now,
-          last_visit_at: now,
-          updated_at: now,
-        },
-        { onConflict: "phone_e164" },
-      );
+      const subscriber = {
+        phone_e164: phone,
+        opted_in: true,
+        opted_in_at: now,
+        opted_out_at: null,
+        consent_updated_at: now,
+        last_visit_at: now,
+        updated_at: now,
+        ...(birthday ? { birthday } : {}),
+      };
+      const { error } = await supabaseAdmin.from("whatsapp_subscribers").upsert(subscriber, { onConflict: "phone_e164" });
       if (error) throw new Error("Your WhatsApp preference couldn't be saved.");
       return { ok: true, action: "opted-in" };
     }
